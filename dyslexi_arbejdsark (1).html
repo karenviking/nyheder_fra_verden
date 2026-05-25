@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyheder fra hele verden</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFDF7;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #555;
+    --accent: #1A5C96;
+    --border: #DADADA;
+    --radius: 16px;
+    --q1: #E8F4FF; --q2: #FFF5E8; --q3: #F0FFE8; --q4: #FFF0F8; --q5: #F0F0FF;
+    --q1b: #1A5C96; --q2b: #7A4A00; --q3b: #2A6010; --q4b: #8A1060; --q5b: #2A2A96;
+    --rec: #D42020;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Atkinson Hyperlegible', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.7;
+    padding: 24px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    display: flex; align-items: center; gap: 20px;
+    background: var(--accent); color: #fff;
+    border-radius: var(--radius); padding: 20px 28px; margin-bottom: 28px;
+  }
+  .page-header .globe-icon { font-size: 56px; line-height: 1; flex-shrink: 0; }
+  .page-header h1 { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+  .page-header p  { font-size: 16px; opacity: .85; }
+
+  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .field-group label { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .field-group label .icon { font-size: 22px; }
+  .field-group input {
+    width: 100%; border: 2px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-family: inherit; font-size: 18px;
+    background: var(--card); color: var(--text); outline: none; transition: border-color .2s;
+  }
+  .field-group input:focus { border-color: var(--accent); }
+
+  .section-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px; padding-bottom: 10px; border-bottom: 3px solid var(--accent);
+  }
+  .section-head .icon { font-size: 32px; }
+  .section-head h2 { font-size: 22px; font-weight: 700; color: var(--accent); }
+
+  .sources-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 32px; }
+  .source-card {
+    border: 3px solid transparent; border-radius: var(--radius);
+    padding: 18px 14px; text-align: center; cursor: pointer;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+    background: var(--card); user-select: none;
+  }
+  .source-card:hover { transform: translateY(-3px); }
+  .source-card.selected { border-color: currentColor; box-shadow: 0 0 0 4px rgba(0,0,0,.08); }
+  .source-card .media-icon { font-size: 52px; margin-bottom: 10px; display: block; }
+  .source-card .media-name { font-size: 17px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .source-card .media-url  { font-size: 13px; display: block; }
+  .tv2   { color: #8B2500; background: #FDE8E3; }
+  .dr    { color: #0C3B6E; background: #E3EDF8; }
+  .guard { color: #0B4D2E; background: #D4F0E2; }
+  .source-card.tv2.selected   { border-color: #8B2500; }
+  .source-card.dr.selected    { border-color: #0C3B6E; }
+  .source-card.guard.selected { border-color: #0B4D2E; }
+
+  .news-info { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 32px; }
+  .info-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .info-row:last-child { border-bottom: none; }
+  .info-icon { font-size: 36px; flex-shrink: 0; width: 48px; text-align: center; }
+  .info-label { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .info-input {
+    flex: 1; border: none; border-bottom: 2px solid var(--border); border-radius: 0;
+    padding: 6px 2px; font-family: inherit; font-size: 18px;
+    background: transparent; color: var(--text); outline: none; width: 100%; transition: border-color .2s;
+  }
+  .info-input:focus { border-color: var(--accent); }
+
+  .question-card { border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px; }
+  .q-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .q-num-badge {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; flex-shrink: 0; color: #fff;
+  }
+  .q-icon { font-size: 40px; flex-shrink: 0; }
+  .q-text { font-size: 18px; font-weight: 700; line-height: 1.4; flex: 1; }
+
+  /* ── SMALL MIC BUTTON (trin 2) ── */
+  .rec-btn-sm {
+    flex-shrink: 0;
+    border: none; border-radius: 8px;
+    padding: 6px 10px; font-size: 17px; cursor: pointer;
+    background: var(--rec); color: #fff;
+    transition: background .15s;
+    line-height: 1;
+  }
+  .rec-btn-sm:hover  { background: #b31a1a; }
+  .rec-btn-sm.recording { background: #8a0000; animation: pulse-btn 1s ease-in-out infinite; }
+
+  /* ── BUTTON ROW ── */
+  .btn-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+
+  .speak-btn, .rec-btn, .clear-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: none; border-radius: 8px; padding: 7px 14px;
+    font-family: inherit; font-size: 15px; cursor: pointer; transition: background .15s;
+    font-weight: 700;
+  }
+  .speak-btn { background: rgba(0,0,0,.07); color: var(--text); }
+  .speak-btn:hover { background: rgba(0,0,0,.13); }
+
+  .rec-btn { background: var(--rec); color: #fff; }
+  .rec-btn:hover { background: #b31a1a; }
+  .rec-btn.recording { background: #8a0000; animation: pulse-btn 1s ease-in-out infinite; }
+
+  .clear-btn { background: rgba(0,0,0,.05); color: var(--muted); font-weight: 400; font-size: 13px; padding: 7px 10px; }
+  .clear-btn:hover { background: rgba(0,0,0,.1); }
+
+  @keyframes pulse-btn {
+    0%,100% { box-shadow: 0 0 0 0 rgba(212,32,32,.5); }
+    50%      { box-shadow: 0 0 0 8px rgba(212,32,32,0); }
+  }
+
+  /* recording status bar */
+  .rec-status {
+    display: none; align-items: center; gap: 8px;
+    font-size: 14px; color: var(--rec); font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .rec-status.active { display: flex; }
+  .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); animation: blink 1s step-start infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .answer-wrap { position: relative; }
+  textarea {
+    width: 100%; min-height: 120px;
+    border: 2px solid rgba(0,0,0,.15); border-radius: 10px;
+    padding: 12px 14px; font-family: inherit; font-size: 18px; line-height: 1.6;
+    resize: vertical; background: rgba(255,255,255,.7); color: var(--text);
+    outline: none; transition: border-color .2s, border-width .1s;
+  }
+  textarea:focus { border-color: rgba(0,0,0,.4); }
+  textarea.is-recording {
+    border-color: var(--rec); border-width: 3px;
+    background: rgba(255,240,240,.8);
+  }
+
+  /* interim text overlay hint */
+  .interim-hint {
+    position: absolute; bottom: 10px; right: 12px;
+    font-size: 13px; color: var(--rec); opacity: .8;
+    pointer-events: none; font-style: italic;
+  }
+
+  .q1 { background: var(--q1); } .q2 { background: var(--q2); }
+  .q3 { background: var(--q3); } .q4 { background: var(--q4); } .q5 { background: var(--q5); }
+  .q1 .q-num-badge { background: var(--q1b); } .q2 .q-num-badge { background: var(--q2b); }
+  .q3 .q-num-badge { background: var(--q3b); } .q4 .q-num-badge { background: var(--q4b); }
+  .q5 .q-num-badge { background: var(--q5b); }
+
+  /* no-support banner */
+  .no-mic-banner {
+    display: none; background: #FFF3CD; border: 2px solid #F0A500;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 15px; color: #7A4A00;
+  }
+
+  .page-footer {
+    text-align: center; font-size: 14px; color: var(--muted);
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+
+  @media print {
+    .speak-btn, .rec-btn, .clear-btn, .rec-status { display: none !important; }
+    textarea { min-height: 100px; }
+    .source-card, .question-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="globe-icon">🌍</div>
+  <div>
+    <h1>Nyheder fra hele verden</h1>
+    <p>Find en nyhed — svar på spørgsmålene — fortæl klassen</p>
+  </div>
+</div>
+
+<div class="no-mic-banner" id="no-mic-banner">
+  🎤 Din browser understøtter ikke tale-til-tekst. Prøv Chrome eller Edge på en computer eller tablet.
+</div>
+
+<div class="name-row">
+  <div class="field-group">
+    <label><span class="icon">🧒</span> Navn</label>
+    <input type="text" placeholder="Skriv dit navn her…">
+  </div>
+  <div class="field-group">
+    <label><span class="icon">📅</span> Klasse og dato</label>
+    <input type="text" placeholder="fx 3A · 25. maj 2026">
+  </div>
+</div>
+
+<div class="section-head">
+  <span class="icon">📰</span>
+  <h2>Trin 1 — Vælg din avis</h2>
+</div>
+<p style="margin-bottom:14px;font-size:16px;color:var(--muted);">Klik på den avis du vil bruge. Find en nyhed fra et andet land end Danmark.</p>
+<div class="sources-grid">
+  <div class="source-card tv2" onclick="selectSource(this,'TV 2 Nyheder')" tabindex="0" role="button">
+    <span class="media-icon">📺</span>
+    <span class="media-name">TV 2 Nyheder</span>
+    <span class="media-url">nyheder.tv2.dk</span>
+  </div>
+  <div class="source-card dr" onclick="selectSource(this,'DR Nyheder')" tabindex="0" role="button">
+    <span class="media-icon">🎙️</span>
+    <span class="media-name">DR Nyheder</span>
+    <span class="media-url">dr.dk/nyheder</span>
+  </div>
+  <div class="source-card guard" onclick="selectSource(this,'The Guardian')" tabindex="0" role="button">
+    <span class="media-icon">🌐</span>
+    <span class="media-name">The Guardian</span>
+    <span class="media-url">theguardian.com</span>
+  </div>
+</div>
+
+<div class="section-head">
+  <span class="icon">🔍</span>
+  <h2>Trin 2 — Om din nyhed</h2>
+</div>
+<div class="news-info" style="margin-bottom:32px;">
+  <div class="info-row">
+    <span class="info-icon">📰</span>
+    <div style="flex:1;">
+      <div class="info-label">Hvilken avis valgte du?</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input class="info-input" type="text" id="chosen-source" placeholder="Skriv avisens navn…">
+        <button class="rec-btn-sm" onclick="recInto('chosen-source',this)" aria-label="Tal avisens navn">🎤</button>
+      </div>
+    </div>
+  </div>
+  <div class="info-row">
+    <span class="info-icon">🗺️</span>
+    <div style="flex:1;">
+      <div class="info-label">Hvilket land handler nyheden om?</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input class="info-input" type="text" id="info-land" placeholder="fx Brasilien, Japan, Kenya…">
+        <button class="rec-btn-sm" onclick="recInto('info-land',this)" aria-label="Tal landet">🎤</button>
+      </div>
+    </div>
+  </div>
+  <div class="info-row">
+    <span class="info-icon">📝</span>
+    <div style="flex:1;">
+      <div class="info-label">Hvad er overskriften på nyheden?</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input class="info-input" type="text" id="info-overskrift" placeholder="Skriv eller kopier overskriften her…">
+        <button class="rec-btn-sm" onclick="recInto('info-overskrift',this)" aria-label="Tal overskriften">🎤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-head">
+  <span class="icon">💬</span>
+  <h2>Trin 3 — Svar på spørgsmålene</h2>
+</div>
+
+<!-- Q1 -->
+<div class="question-card q1">
+  <div class="q-head">
+    <div class="q-num-badge">1</div>
+    <span class="q-icon">🔎</span>
+    <div class="q-text">Hvad sker der i nyheden?<br><span style="font-weight:400;font-size:16px;">Skriv hvad, hvem, hvor og hvornår — brug 3-5 sætninger.</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="speak-btn" onclick="speak('Hvad sker der i nyheden? Skriv hvad der sker, hvem det handler om, hvor det sker og hvornår det sker. Brug 3 til 5 sætninger.')">🔊 Hør spørgsmålet</button>
+    <button class="rec-btn" onclick="toggleRec(this)" data-q="0">🎤 Tal dit svar</button>
+    <button class="clear-btn" onclick="clearAnswer(0)">🗑 Slet svar</button>
+  </div>
+  <div class="rec-status" id="status-0"><span class="rec-dot"></span> Jeg lytter… tal nu</div>
+  <div class="answer-wrap">
+    <textarea id="ans-0" placeholder="Tal eller skriv dit svar her…"></textarea>
+    <span class="interim-hint" id="interim-0"></span>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="question-card q2">
+  <div class="q-head">
+    <div class="q-num-badge">2</div>
+    <span class="q-icon">⭐</span>
+    <div class="q-text">Hvorfor er det en vigtig nyhed?<br><span style="font-weight:400;font-size:16px;">Hvad gør den interessant — for landet og for resten af verden?</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="speak-btn" onclick="speak('Hvorfor er det en vigtig nyhed? Hvad gør den interessant for landet og for resten af verden?')">🔊 Hør spørgsmålet</button>
+    <button class="rec-btn" onclick="toggleRec(this)" data-q="1">🎤 Tal dit svar</button>
+    <button class="clear-btn" onclick="clearAnswer(1)">🗑 Slet svar</button>
+  </div>
+  <div class="rec-status" id="status-1"><span class="rec-dot"></span> Jeg lytter… tal nu</div>
+  <div class="answer-wrap">
+    <textarea id="ans-1" placeholder="Tal eller skriv dit svar her…"></textarea>
+    <span class="interim-hint" id="interim-1"></span>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="question-card q3">
+  <div class="q-head">
+    <div class="q-num-badge">3</div>
+    <span class="q-icon">🧑‍🤝‍🧑</span>
+    <div class="q-text">Hvem er med i nyheden?<br><span style="font-weight:400;font-size:16px;">Beskriv mindst 2 personer eller grupper — hvad gør de?</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="speak-btn" onclick="speak('Hvem er med i nyheden? Beskriv mindst 2 personer eller grupper og forklar hvad de gør.')">🔊 Hør spørgsmålet</button>
+    <button class="rec-btn" onclick="toggleRec(this)" data-q="2">🎤 Tal dit svar</button>
+    <button class="clear-btn" onclick="clearAnswer(2)">🗑 Slet svar</button>
+  </div>
+  <div class="rec-status" id="status-2"><span class="rec-dot"></span> Jeg lytter… tal nu</div>
+  <div class="answer-wrap">
+    <textarea id="ans-2" placeholder="Tal eller skriv dit svar her…"></textarea>
+    <span class="interim-hint" id="interim-2"></span>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="question-card q4">
+  <div class="q-head">
+    <div class="q-num-badge">4</div>
+    <span class="q-icon">🧐</span>
+    <div class="q-text">Hvad synes avisen om det?<br><span style="font-weight:400;font-size:16px;">Kan du se om avisen er for eller imod? Giv et eksempel fra teksten.</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="speak-btn" onclick="speak('Hvad synes avisen om det? Kan du se om avisen er for eller imod? Giv et eksempel fra teksten.')">🔊 Hør spørgsmålet</button>
+    <button class="rec-btn" onclick="toggleRec(this)" data-q="3">🎤 Tal dit svar</button>
+    <button class="clear-btn" onclick="clearAnswer(3)">🗑 Slet svar</button>
+  </div>
+  <div class="rec-status" id="status-3"><span class="rec-dot"></span> Jeg lytter… tal nu</div>
+  <div class="answer-wrap">
+    <textarea id="ans-3" placeholder="Tal eller skriv dit svar her…"></textarea>
+    <span class="interim-hint" id="interim-3"></span>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="question-card q5">
+  <div class="q-head">
+    <div class="q-num-badge">5</div>
+    <span class="q-icon">🔮</span>
+    <div class="q-text">Hvad sker der videre?<br><span style="font-weight:400;font-size:16px;">Skriv 2 bud på hvad der kan ske — og hvad det betyder.</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="speak-btn" onclick="speak('Hvad sker der videre? Skriv 2 bud på hvad der kan ske og hvad det betyder for landet eller verden.')">🔊 Hør spørgsmålet</button>
+    <button class="rec-btn" onclick="toggleRec(this)" data-q="4">🎤 Tal dit svar</button>
+    <button class="clear-btn" onclick="clearAnswer(4)">🗑 Slet svar</button>
+  </div>
+  <div class="rec-status" id="status-4"><span class="rec-dot"></span> Jeg lytter… tal nu</div>
+  <div class="answer-wrap">
+    <textarea id="ans-4" placeholder="Tal eller skriv dit svar her…"></textarea>
+    <span class="interim-hint" id="interim-4"></span>
+  </div>
+</div>
+
+<div class="page-footer">
+  🌍 Nyheder fra hele verden &nbsp;·&nbsp; Lektion 2 af 3 &nbsp;·&nbsp; Husk at medbringe dette ark til lektion 3 🎤
+</div>
+
+<script>
+// ── SINGLE-SHOT REC INTO TEXT INPUT (trin 2) ──────────────────
+let infoRec = null;
+let infoBtn = null;
+
+function recInto(fieldId, btn) {
+  if (infoRec) {
+    try { infoRec.stop(); } catch(e) {}
+    infoRec = null;
+    if (infoBtn) { infoBtn.textContent = '🎤'; infoBtn.classList.remove('recording'); }
+    infoBtn = null;
+    return;
+  }
+  if (!SR) return;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+  const field = document.getElementById(fieldId);
+  const rec = new SR();
+  rec.lang = 'da-DK';
+  rec.continuous = false;
+  rec.interimResults = false;
+
+  rec.onstart = () => {
+    infoRec = rec; infoBtn = btn;
+    btn.textContent = '⏹'; btn.classList.add('recording');
+    field.placeholder = 'Jeg lytter…';
+  };
+  rec.onresult = (e) => {
+    if (e.results.length > 0) {
+      field.value = e.results[0][0].transcript;
+    }
+  };
+  rec.onend = () => {
+    if (infoBtn) { infoBtn.textContent = '🎤'; infoBtn.classList.remove('recording'); }
+    field.placeholder = field.getAttribute('data-ph') || '';
+    infoRec = null; infoBtn = null;
+  };
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed') alert('Giv tilladelse til mikrofonen i din browser.');
+    if (infoBtn) { infoBtn.textContent = '🎤'; infoBtn.classList.remove('recording'); }
+    infoRec = null; infoBtn = null;
+  };
+
+  // stash original placeholder
+  field.setAttribute('data-ph', field.placeholder);
+  try { rec.start(); } catch(e) { alert('Kunne ikke starte mikrofonen.'); }
+}
+
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'da-DK'; u.rate = 0.88; u.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const da = voices.find(v => v.lang && v.lang.startsWith('da'));
+  if (da) u.voice = da;
+  window.speechSynthesis.speak(u);
+}
+window.speechSynthesis && window.speechSynthesis.getVoices();
+
+// ── SOURCE SELECTION ──────────────────────────────────────────
+function selectSource(el, name) {
+  document.querySelectorAll('.source-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const f = document.getElementById('chosen-source');
+  if (f) f.value = name;
+}
+
+// ── CLEAR ANSWER ──────────────────────────────────────────────
+function clearAnswer(idx) {
+  const ta = document.getElementById('ans-' + idx);
+  if (ta) { ta.value = ''; ta.focus(); }
+  const hint = document.getElementById('interim-' + idx);
+  if (hint) hint.textContent = '';
+}
+
+// ── SPEECH RECOGNITION ───────────────────────────────────────
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!SpeechRecognition) {
+  document.getElementById('no-mic-banner').style.display = 'block';
+  document.querySelectorAll('.rec-btn').forEach(b => {
+    b.disabled = true;
+    b.style.opacity = '.4';
+    b.title = 'Ikke understøttet i denne browser';
+  });
+}
+
+let activeRec = null;
+let activeIdx = null;
+let activeBtn = null;
+
+function stopRec() {
+  if (activeRec) {
+    try { activeRec.stop(); } catch(e) {}
+    activeRec = null;
+  }
+  if (activeBtn) {
+    activeBtn.textContent = '🎤 Tal dit svar';
+    activeBtn.classList.remove('recording');
+  }
+  if (activeIdx !== null) {
+    const ta = document.getElementById('ans-' + activeIdx);
+    if (ta) ta.classList.remove('is-recording');
+    const st = document.getElementById('status-' + activeIdx);
+    if (st) st.classList.remove('active');
+    const hint = document.getElementById('interim-' + activeIdx);
+    if (hint) hint.textContent = '';
+  }
+  activeRec = null; activeBtn = null; activeIdx = null;
+}
+
+function toggleRec(btn) {
+  const idx = parseInt(btn.getAttribute('data-q'));
+
+  // Stop if already recording this or another question
+  if (activeRec) {
+    const wasIdx = activeIdx;
+    stopRec();
+    if (wasIdx === idx) return; // toggled off same button → done
+  }
+
+  if (!SpeechRecognition) return;
+
+  // Stop TTS when recording starts
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+  const rec = new SpeechRecognition();
+  rec.lang = 'da-DK';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  const ta = document.getElementById('ans-' + idx);
+  const statusEl = document.getElementById('status-' + idx);
+  const interimEl = document.getElementById('interim-' + idx);
+  const baseText = ta.value; // preserve existing text
+
+  rec.onstart = () => {
+    activeRec = rec; activeIdx = idx; activeBtn = btn;
+    btn.textContent = '⏹ Stop optagelse';
+    btn.classList.add('recording');
+    ta.classList.add('is-recording');
+    statusEl.classList.add('active');
+  };
+
+  rec.onresult = (e) => {
+    let finalChunk = '';
+    let interimChunk = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) {
+        finalChunk += e.results[i][0].transcript;
+      } else {
+        interimChunk += e.results[i][0].transcript;
+      }
+    }
+    if (finalChunk) {
+      // Append final transcript with space separator
+      const sep = ta.value.length > 0 && !ta.value.endsWith(' ') ? ' ' : '';
+      ta.value = ta.value + sep + finalChunk;
+      interimEl.textContent = '';
+    }
+    if (interimChunk) {
+      interimEl.textContent = interimChunk + '…';
+    }
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      alert('Du skal give tilladelse til mikrofonen i din browser for at bruge tale-til-tekst.');
+    }
+    stopRec();
+  };
+
+  rec.onend = () => {
+    // If it ended on its own (timeout), clean up
+    if (activeIdx === idx) stopRec();
+  };
+
+  try {
+    rec.start();
+  } catch(e) {
+    alert('Kunne ikke starte mikrofonen. Tjek at du har givet tilladelse.');
+  }
+}
+</script>
+</body>
+</html>
